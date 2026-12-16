@@ -1,0 +1,9 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.tmp/
+
+# 生成物（refresh で作成する銘柄CSV）
+/data/*.csv
