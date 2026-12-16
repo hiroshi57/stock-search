@@ -8,3 +8,4 @@ def test_app_renders_table():
     at = AppTest.from_file(app).run()
     assert not at.exception
     assert at.dataframe
+    assert "グリッド向き分析" in [tab.label for tab in at.tabs]

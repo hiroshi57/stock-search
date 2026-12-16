@@ -7,3 +7,6 @@ __pycache__/
 
 # 生成物（refresh で作成する銘柄CSV）
 /data/*.csv
+
+# Codex/Claude のセッション状態
+.claude/
