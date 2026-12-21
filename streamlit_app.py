@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 from stock_search.fetch import CANONICAL_COLUMNS, refresh
 from stock_search.search import list_markets, list_scales, list_sectors33, load_stocks, search
 from stock_search.screen import screen_run
+from stock_search.backtest import backtest_run
 
 DATA_PATH = Path(__file__).parent / "data" / "listed_stocks.csv"
 
@@ -31,7 +32,7 @@ except FileNotFoundError:
     stocks = pd.DataFrame(columns=CANONICAL_COLUMNS)
     st.info("銘柄CSVがありません。上の「データ更新」を押すか、`python cli.py refresh` を実行してください。")
 
-search_tab, grid_tab = st.tabs(["銘柄マスタ検索", "グリッド向き分析"])
+search_tab, grid_tab, backtest_tab = st.tabs(["銘柄マスタ検索", "グリッド向き分析", "バックテスト"])
 with search_tab:
     code_or_name = st.text_input("コードまたは銘柄名", placeholder="例: 130A / キオクシア")
     market_values = st.multiselect("市場・商品区分", list_markets(stocks))
@@ -90,3 +91,35 @@ with grid_tab:
             st.warning(f"取得できずスキップした銘柄: {len(skipped)} 件")
             for code, reason in skipped.items():
                 st.caption(f"{code}: {reason}")
+
+with backtest_tab:
+    st.caption("ガチホ比較を併記しています。過去の結果は将来の利益を保証するものではありません。")
+    st.caption("日次終値で判定する簡易バックテストです。税・配当・日中約定は含みません。")
+    backtest_codes = st.text_input("対象コード（カンマ区切り。空欄なら現在の検索結果）", placeholder="6857,5803")
+    bt_period = st.selectbox("バックテスト期間", ["1y", "6mo", "3mo", "2y", "5y"], index=0)
+    bt_limit = st.number_input("バックテスト対象上限", min_value=1, max_value=500, value=50)
+    bt_capital = st.number_input("運用資金", min_value=1_000, value=1_000_000, step=100_000)
+    bt_slots = st.number_input("枠数", min_value=1, max_value=100, value=5)
+    bt_step = st.number_input("買い増し下落率", min_value=0.001, max_value=0.99, value=0.05, step=0.01)
+    bt_take = st.number_input("利確上昇率", min_value=0.001, max_value=5.0, value=0.05, step=0.01)
+    bt_cost = st.number_input("片道コスト率", min_value=0.0, max_value=0.1, value=0.0005, format="%.4f")
+    bt_stop = st.number_input("損切り率（0で無効）", min_value=0.0, max_value=0.99, value=0.0, step=0.01)
+    bt_refresh = st.checkbox("バックテスト価格キャッシュを更新")
+    if st.button("バックテストを実行", disabled=filtered.empty and not backtest_codes.strip()):
+        explicit_codes = [code.strip() for code in backtest_codes.split(",") if code.strip()] or None
+        with st.spinner("価格データを取得してバックテストしています..."):
+            result = backtest_run(
+                filtered, codes=explicit_codes, period=bt_period, limit=int(bt_limit),
+                cache_dir=str(Path(__file__).parent / "data" / "prices"), force=bt_refresh,
+                capital=float(bt_capital), slots=int(bt_slots), step_down=float(bt_step),
+                take_up=float(bt_take), cost=float(bt_cost),
+                stop_loss=float(bt_stop) if bt_stop else None,
+            )
+        st.dataframe(result, use_container_width=True, hide_index=True)
+        st.download_button(
+            "バックテスト結果をCSVダウンロード",
+            data=result.to_csv(index=False).encode("utf-8-sig"),
+            file_name="grid_backtest.csv", mime="text/csv", disabled=result.empty,
+        )
+        for code, reason in result.attrs.get("skipped", {}).items():
+            st.caption(f"取得スキップ {code}: {reason}")

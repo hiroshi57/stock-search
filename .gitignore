@@ -10,3 +10,6 @@ __pycache__/
 
 # Codex/Claude のセッション状態
 .claude/
+
+# Codex のテスト一時ディレクトリ
+.pytest-tmp/

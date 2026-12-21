@@ -1,6 +1,6 @@
 # 日本株 銘柄マスタ検索
 
-JPX の東証上場銘柄一覧をローカル CSV に保存し、銘柄コード・銘柄名・市場・業種・規模で検索する CLI / Streamlit ツールです。日次価格からグリッド向き候補をスコア化するスクリーナーも利用できます。実損益のバックテストは行いません。
+JPX の東証上場銘柄一覧をローカル CSV に保存し、銘柄コード・銘柄名・市場・業種・規模で検索する CLI / Streamlit ツールです。日次価格からグリッド向き候補をスコア化するスクリーナーと、終値ベースの実バックテストを利用できます。
 
 ## セットアップ
 
@@ -28,6 +28,9 @@ python cli.py --scale "TOPIX Core30" --csv
 python cli.py screen --codes 6857,5803,285A --period 1y --limit 100
 python cli.py screen --market プライム --limit 20 --period 1y
 python cli.py screen --codes 6857 --cache-dir tests/fixtures/prices_cache --csv
+python cli.py backtest --codes 6857 --cache-dir tests/fixtures/prices_cache --csv
+python cli.py backtest --market プライム --limit 20 --period 1y
+python cli.py backtest --codes 6857 --detail 6857 --stop-loss 0.20
 ```
 
 通常出力は全列を表示する表、`--csv` はヘッダー付き UTF-8 CSV を標準出力へ出します。`--data path\to\file.csv` で読込 CSV を指定できます。
@@ -36,13 +39,15 @@ python cli.py screen --codes 6857 --cache-dir tests/fixtures/prices_cache --csv
 
 `grid_score` はスイング頻度と期間騰落率から算出する候補スコアであり、勝敗の断定ではありません。利益や損失の検証には別途バックテストが必要です。
 
+`backtest` は日次の調整後終値で「下落時に買い増し・上昇時に利確」をシミュレーションし、ガチホ（初日に全額購入）との最終残高・決済勝敗・含み損・最大ドローダウンを比較します。既定は資金100万円、5枠、5%買い増し/利確、片道コスト0.05%、損切りなしです。`--step`、`--take`、`--capital`、`--slots`、`--cost`、`--stop-loss` で変更できます。結果は過去データ上の比較であり、将来の利益を保証するものではありません。税・配当・日中の高値安値による約定は含みません。
+
 ## Streamlit
 
 ```powershell
 streamlit run streamlit_app.py
 ```
 
-コードまたは銘柄名で検索し、市場・33業種・規模区分を複数選択で絞り込めます。「グリッド向き分析」タブから現在の検索結果を分析できます。価格取得には時間がかかる場合があります。結果は画面表示と CSV ダウンロードに対応します。
+コードまたは銘柄名で検索し、市場・33業種・規模区分を複数選択で絞り込めます。「グリッド向き分析」タブから候補分析、「バックテスト」タブから現在の検索結果または指定コードのガチホ比較を実行できます。価格取得には時間がかかる場合があります。結果は画面表示と CSV ダウンロードに対応します。
 
 ## 検算
 
