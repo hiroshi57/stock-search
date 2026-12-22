@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>グリッド検証ボード — 5%往復 vs ガチホ</title>
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#0f1621; --line:#1d2733; --dim:#7f8ca0; --fg:#e9eef6;
+    --up:#ff5964; --down:#3aa0ff; --glow:#ffb000;
+    --mono:ui-monospace,"SFMono-Regular",Consolas,"Courier New",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI","Yu Gothic UI",sans-serif;
+    --s1:4px; --s2:8px; --s3:12px; --s4:20px; --s5:32px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:var(--s4) var(--s4) 64px}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .up{color:var(--up)} .down{color:var(--down)} .dim{color:var(--dim)}
+  a{color:var(--glow);text-decoration:none}
+  h1{font-size:19px;font-weight:650;letter-spacing:.02em;margin:0}
+  .sub{color:var(--dim);font-size:12px;margin-top:2px}
+
+  /* header */
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s3);
+    border-bottom:1px solid var(--line);padding-bottom:var(--s3);margin-bottom:var(--s4)}
+  .ticker{font-family:var(--mono);color:var(--glow);font-size:12px;letter-spacing:.08em}
+
+  /* SIGNATURE hero */
+  .hero{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--glow);
+    padding:var(--s4);margin-bottom:var(--s4);display:grid;grid-template-columns:1fr 1px 1fr 1px 1.1fr;gap:var(--s4);align-items:center}
+  .hero .vr{background:var(--line)}
+  .hero .cap{color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+  .hero .big{font-family:var(--mono);font-size:40px;line-height:1;font-weight:600}
+  .hero .mid{font-family:var(--mono);font-size:15px;margin-top:6px}
+  .glow{color:var(--glow)}
+  .verdict{font-size:13px;color:var(--fg)}
+  .verdict b{color:var(--glow)}
+
+  /* stat strip */
+  .strip{display:flex;flex-wrap:wrap;gap:var(--s4);border:1px solid var(--line);padding:var(--s3) var(--s4);margin-bottom:var(--s4)}
+  .strip div{font-size:12px;color:var(--dim)}
+  .strip b{color:var(--fg);font-family:var(--mono);font-size:15px;display:block}
+
+  /* filters */
+  .filters{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;margin-bottom:var(--s2)}
+  .filters label{font-size:12px;color:var(--dim)}
+  select,input[type=search]{background:#0b1119;color:var(--fg);border:1px solid var(--line);
+    padding:6px 8px;font-family:var(--sans);font-size:13px;border-radius:2px}
+  input[type=search]{min-width:180px}
+  .active{font-size:12px;color:var(--dim);margin:4px 0 var(--s2)}
+  .active b{color:var(--glow)}
+
+  /* board table */
+  table{width:100%;border-collapse:collapse}
+  thead th{position:sticky;top:0;background:var(--bg);text-align:right;font-size:11px;color:var(--dim);
+    font-weight:600;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
+  thead th.l{text-align:left}
+  thead th[aria-sort="descending"]::after{content:" ▾";color:var(--glow)}
+  thead th[aria-sort="ascending"]::after{content:" ▴";color:var(--glow)}
+  tbody td{text-align:right;padding:9px 10px;border-bottom:1px solid #141c27;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  tbody td.l{text-align:left;font-family:var(--sans)}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#121a24}
+  tbody tr:focus{outline:2px solid var(--glow);outline-offset:-2px}
+  .tag{font-family:var(--sans);font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:2px}
+  .tag.A{color:#ffd37a;border-color:#4a3c18}
+  .tag.C{color:var(--down);border-color:#1d3a55}
+  .tag.B{color:var(--dim)}
+  .no{color:var(--dim)}
+
+  /* detail overlay */
+  .mask{position:fixed;inset:0;background:rgba(4,7,11,.72);display:none;z-index:10}
+  .mask.on{display:block}
+  .detail{position:fixed;top:0;right:0;width:min(640px,96vw);height:100%;background:var(--bg);
+    border-left:1px solid var(--line);z-index:11;transform:translateX(100%);transition:transform .18s ease;
+    overflow:auto;padding:var(--s4)}
+  .detail.on{transform:none}
+  .detail h2{margin:0;font-size:20px}
+  .dnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--s3)}
+  .dnav button{background:none;border:1px solid var(--line);color:var(--fg);padding:6px 10px;border-radius:2px;cursor:pointer;font-size:12px}
+  .dnav button:hover{border-color:var(--glow);color:var(--glow)}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:var(--s4) 0}
+  .metrics .m{background:var(--bg);padding:10px 12px}
+  .metrics .k{font-size:11px;color:var(--dim)}
+  .metrics .v{font-family:var(--mono);font-size:16px;margin-top:2px}
+  .legend{display:flex;gap:var(--s4);font-size:12px;margin:var(--s2) 0}
+  .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+  .soui{border-left:3px solid var(--glow);background:var(--panel);padding:12px var(--s3);font-size:13px;line-height:1.7}
+
+  footer{margin-top:var(--s5);border-top:1px solid var(--line);padding-top:var(--s3);color:var(--dim);font-size:11px;line-height:1.8}
+  .empty{padding:var(--s5);text-align:center;color:var(--dim)}
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;gap:var(--s3)} .hero .vr{display:none}
+    .hero .big{font-size:32px}
+    thead th.hide,tbody td.hide{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.detail{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>グリッド検証ボード</h1>
+      <div class="sub">「5%下落で買い増し・5%上昇で利確」の往復グリッド vs ただのガチホ（終値ベース）</div>
+    </div>
+    <div class="ticker" id="ticker"></div>
+  </header>
+
+  <!-- SIGNATURE: 勝率100% vs 残高 -->
+  <section class="hero" aria-label="平均サマリ">
+    <div>
+      <div class="cap">決済成績（平均）</div>
+      <div class="big glow num" id="h-winrate">—</div>
+      <div class="mid dim" id="h-wins">—</div>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <div class="cap">最終残高 vs ガチホ（平均）</div>
+      <div class="big num" id="h-delta">—</div>
+      <div class="mid dim" id="h-bal">—</div>
+    </div>
+    <div class="vr"></div>
+    <div class="verdict" id="h-verdict">—</div>
+  </section>
+
+  <section class="strip" id="strip"></section>
+
+  <div class="filters">
+    <label>カテゴリ
+      <select id="f-cat"><option value="">すべて</option></select>
+    </label>
+    <label>並び順
+      <select id="f-sort">
+        <option value="grid_vs_bh">対ガチホ差</option>
+        <option value="grid_final">grid最終残高</option>
+        <option value="bh_final">ガチホ最終残高</option>
+        <option value="swing5">swing5(±5%日数)</option>
+        <option value="period_return">期間騰落率</option>
+        <option value="daily_vol">年率ボラ</option>
+      </select>
+    </label>
+    <label>検索
+      <input type="search" id="f-q" placeholder="コード・銘柄名">
+    </label>
+  </div>
+  <div class="active" id="active"></div>
+
+  <table aria-label="銘柄ボード">
+    <thead><tr>
+      <th class="l" data-k="code">コード</th>
+      <th class="l" data-k="name">銘柄</th>
+      <th class="l" data-k="category">適性</th>
+      <th data-k="swing5" class="hide">swing5</th>
+      <th data-k="period_return" class="hide">騰落率</th>
+      <th data-k="grid_final">grid残高</th>
+      <th data-k="bh_final">ガチホ残高</th>
+      <th data-k="grid_vs_bh">対ガチホ</th>
+      <th data-k="wins" class="hide">勝敗</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="empty" id="empty" style="display:none">該当する銘柄がありません。検索条件を変えてください。</div>
+
+  <footer>
+    <div id="note"></div>
+    <div>※ 終値ベースの簡易バックテスト。税・配当・スリッページ・流動性は未考慮。grid_score は候補スコアであり勝敗の断定ではありません。</div>
+    <div>※ 過去の結果は将来の利益を保証しません。これは投資助言ではありません。</div>
+    <div>データ: JPX上場銘柄一覧 + yfinance（調整後終値）／ <a href="https://github.com/hiroshi57/stock-search" target="_blank" rel="noopener">hiroshi57/stock-search</a></div>
+  </footer>
+</div>
+
+<div class="mask" id="mask"></div>
+<aside class="detail" id="detail" role="dialog" aria-modal="true" aria-label="銘柄詳細"></aside>
+
+<script>
+const DATA = __DATA__;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen = v => (v/10000).toLocaleString('ja-JP',{maximumFractionDigits:1})+'万';
+const pct = v => (v*100).toLocaleString('ja-JP',{maximumFractionDigits:1})+'%';
+const sign = v => (v>=0?'+':'')+yen(v);
+const catClass = c => c==='ATM向き'?'A':(c==='罠候補(上昇)'?'C':'B');
+const catLabel = c => c==='ATM向き'?'A ATM向き':(c==='罠候補(上昇)'?'C 罠(上昇)':'B 低頻度');
+const colorCls = v => v>=0?'up':'down';
+let view=[...DATA.stocks], sortKey='grid_vs_bh', sortDir=-1;
+
+function soui(s){
+  const d=s.grid_vs_bh>=0;
+  const abs = s.grid_final-DATA.meta.capital;
+  if(s.category==='罠候補(上昇)')
+    return `${s.wins}勝0敗と勝率100%でも、強い上昇局面では利益に5%のフタがかかり、ガチホに ${sign(s.grid_vs_bh)} の差で負けています（典型的な「連勝なのに負ける罠」）。`;
+  if(d && abs>=0)
+    return `横ばい〜ボックス圏でグリッドが機能し、ガチホを ${sign(s.grid_vs_bh)} 上回りました。最大DDもガチホ ${pct(s.bh_max_dd)} → grid ${pct(s.grid_max_dd)} と浅めです。`;
+  if(d && abs<0)
+    return `ガチホは ${sign(s.grid_vs_bh)} 上回ったものの、元手${yen(DATA.meta.capital)}に対し ${sign(abs)} で絶対損。下落相場では「ガチホよりマシ」なだけです。`;
+  return `この銘柄ではグリッドはガチホに ${sign(s.grid_vs_bh)} 届かず。スイングが少ない/一方向のため、往復で稼ぐ前提が崩れています。`;
+}
+
+function chart(s){
+  const g=s.grid_curve,b=s.bh_curve,n=Math.max(g.length,b.length);
+  const all=g.concat(b).concat([DATA.meta.capital]);
+  const lo=Math.min(...all),hi=Math.max(...all),W=560,H=180,P=28;
+  const x=i=>P+(W-P*2)*(i/(n-1)), y=v=>H-P-(H-P*2)*((v-lo)/(hi-lo||1));
+  const path=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const base=y(DATA.meta.capital);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="資産曲線">
+    <line x1="${P}" y1="${base}" x2="${W-P}" y2="${base}" stroke="#2a3645" stroke-dasharray="3 3"/>
+    <text x="${P}" y="${base-4}" fill="#7f8ca0" font-size="10">元手 ${yen(DATA.meta.capital)}</text>
+    <path d="${path(b)}" fill="none" stroke="#7f8ca0" stroke-width="1.5"/>
+    <path d="${path(g)}" fill="none" stroke="${s.grid_vs_bh>=0?'#ff5964':'#3aa0ff'}" stroke-width="2"/>
+    <text x="${P}" y="14" fill="#7f8ca0" font-size="10">${s.dates[0]||''}</text>
+    <text x="${W-P}" y="14" fill="#7f8ca0" font-size="10" text-anchor="end">${s.dates[s.dates.length-1]||''}</text>
+    <text x="${W-P}" y="${H-8}" fill="#7f8ca0" font-size="10" text-anchor="end">高 ${yen(hi)} / 安 ${yen(lo)}</text>
+  </svg>`;
+}
+
+function openDetail(code){
+  const i=DATA.stocks.findIndex(s=>s.code===code), s=DATA.stocks[i];
+  const prev=DATA.stocks[(i-1+DATA.stocks.length)%DATA.stocks.length];
+  const next=DATA.stocks[(i+1)%DATA.stocks.length];
+  const M=(k,v)=>`<div class="m"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  document.getElementById('detail').innerHTML=`
+    <div class="dnav">
+      <button data-go="${prev.code}">← ${prev.code}</button>
+      <button id="dclose">閉じる ✕</button>
+      <button data-go="${next.code}">${next.code} →</button>
+    </div>
+    <div class="no num">No.${String(i+1).padStart(2,'0')} / ${DATA.stocks.length}</div>
+    <h2>${s.name} <span class="num dim">${s.code}</span></h2>
+    <div class="dim">${s.market}・${s.sector}　<span class="tag ${catClass(s.category)}">${catLabel(s.category)}</span></div>
+    <div class="legend"><span><i style="background:${s.grid_vs_bh>=0?'#ff5964':'#3aa0ff'}"></i>グリッド</span><span><i style="background:#7f8ca0"></i>ガチホ</span></div>
+    ${chart(s)}
+    <div class="metrics">
+      ${M('grid 最終残高', yen(s.grid_final))}
+      ${M('ガチホ 最終残高', yen(s.bh_final))}
+      ${M('対ガチホ差', `<span class="${colorCls(s.grid_vs_bh)}">${sign(s.grid_vs_bh)}</span>`)}
+      ${M('決済成績', `${s.wins}勝${s.losses}敗`)}
+      ${M('実現利益', yen(s.realized_pnl))}
+      ${M('含み損益', `<span class="${colorCls(s.unrealized)}">${sign(s.unrealized)}</span>`)}
+      ${M('期間騰落率', `<span class="${colorCls(s.period_return)}">${pct(s.period_return)}</span>`)}
+      ${M('年率ボラ', pct(s.daily_vol))}
+      ${M('swing5（±5%日数）', s.swing5+'日')}
+      ${M('grid_score', s.grid_score)}
+      ${M('grid 最大DD', `<span class="down">${pct(s.grid_max_dd)}</span>`)}
+      ${M('ガチホ 最大DD', `<span class="down">${pct(s.bh_max_dd)}</span>`)}
+    </div>
+    <div class="soui">${soui(s)}</div>`;
+  document.getElementById('detail').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openDetail(b.dataset.go));
+  document.getElementById('dclose').onclick=closeDetail;
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('detail').classList.add('on');
+}
+function closeDetail(){document.getElementById('mask').classList.remove('on');document.getElementById('detail').classList.remove('on');}
+
+function render(){
+  const q=document.getElementById('f-q').value.trim().toLowerCase();
+  const cat=document.getElementById('f-cat').value;
+  view=DATA.stocks.filter(s=>(!cat||s.category===cat)&&(!q||s.code.toLowerCase().includes(q)||s.name.toLowerCase().includes(q)));
+  view.sort((a,b)=>(a[sortKey]-b[sortKey])*sortDir || 0);
+  if(typeof view[0]?.[sortKey]==='string') view.sort((a,b)=>String(a[sortKey]).localeCompare(b[sortKey])*sortDir);
+  const tb=document.getElementById('rows');
+  tb.innerHTML=view.map((s,idx)=>`
+    <tr tabindex="0" data-code="${s.code}">
+      <td class="l num">${s.code}</td>
+      <td class="l">${s.name}</td>
+      <td class="l"><span class="tag ${catClass(s.category)}">${catLabel(s.category)}</span></td>
+      <td class="hide">${s.swing5}</td>
+      <td class="hide ${colorCls(s.period_return)}">${pct(s.period_return)}</td>
+      <td>${yen(s.grid_final)}</td>
+      <td class="dim">${yen(s.bh_final)}</td>
+      <td class="${colorCls(s.grid_vs_bh)}">${sign(s.grid_vs_bh)}</td>
+      <td class="hide">${s.wins}勝${s.losses}敗</td>
+    </tr>`).join('');
+  tb.querySelectorAll('tr').forEach(r=>{
+    r.onclick=()=>openDetail(r.dataset.code);
+    r.onkeydown=e=>{if(e.key==='Enter')openDetail(r.dataset.code)};
+  });
+  document.getElementById('empty').style.display=view.length?'none':'block';
+  document.getElementById('active').innerHTML=`表示 <b>${view.length}</b> / 全 ${DATA.stocks.length} 件　`+
+    `${cat?`カテゴリ=<b>${esc(cat)}</b>　`:''}${q?`検索=<b>${esc(q)}</b>　`:''}並び=<b>${esc(document.getElementById('f-sort').selectedOptions[0].text)}</b>`;
+  document.querySelectorAll('thead th').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===sortKey?(sortDir<0?'descending':'ascending'):'none'));
+}
+
+function initHero(){
+  const a=DATA.average, m=DATA.meta;
+  const totalWins=DATA.stocks.reduce((x,s)=>x+s.wins,0), totalLoss=DATA.stocks.reduce((x,s)=>x+s.losses,0);
+  document.getElementById('ticker').textContent=`▶ ${m.universe_count} SYMBOLS · ${m.period.toUpperCase()} · 元手 ${yen(m.capital)} · ${m.generated}`;
+  document.getElementById('h-winrate').textContent=totalLoss===0?'勝率 100%':pct(totalWins/(totalWins+totalLoss));
+  document.getElementById('h-wins').textContent=`通算 ${totalWins}勝 ${totalLoss}敗（決済トレード）`;
+  const d=document.getElementById('h-delta');
+  d.textContent=sign(a.grid_vs_bh); d.className='big num '+colorCls(a.grid_vs_bh);
+  document.getElementById('h-bal').textContent=`grid ${yen(a.grid_final)} ／ ガチホ ${yen(a.bh_final)}`;
+  document.getElementById('h-verdict').innerHTML=
+    `<b>連勝しているのに、負けている。</b><br>決済は${totalLoss===0?'全戦全勝':''}でも、平均最終残高はガチホを <b class="${colorCls(a.grid_vs_bh)}">${sign(a.grid_vs_bh)}</b> ${a.grid_vs_bh>=0?'上回':'下回'}り、`+
+    `ガチホに勝てたのは <b>${a.win_count}/${m.universe_count}</b> 銘柄だけ。利益は5%×1枠でフタ、含み損は満額——が構造。`;
+  document.getElementById('strip').innerHTML=
+    `<div>銘柄数<b>${m.universe_count}</b></div>`+
+    `<div>対象期間<b>${m.period}</b></div>`+
+    `<div>ガチホに勝ち<b class="up">${a.win_count}</b></div>`+
+    `<div>ガチホに負け<b class="down">${a.lose_count}</b></div>`+
+    `<div>平均 実現益<b>${yen(a.realized_pnl)}</b></div>`+
+    `<div>平均 含み損益<b class="${colorCls(a.unrealized)}">${sign(a.unrealized)}</b></div>`+
+    `<div>平均 最大DD（grid/ガチホ）<b>${pct(a.grid_max_dd)} / ${pct(a.bh_max_dd)}</b></div>`;
+  const sel=document.getElementById('f-cat');
+  [...new Set(DATA.stocks.map(s=>s.category))].forEach(c=>sel.add(new Option(c,c)));
+  document.getElementById('note').textContent=`生成日 ${m.generated}／対象 ${m.universe_count}銘柄／${m.source}`;
+}
+
+document.getElementById('f-q').oninput=render;
+document.getElementById('f-cat').onchange=render;
+document.getElementById('f-sort').onchange=e=>{sortKey=e.target.value;sortDir=-1;render();};
+document.querySelectorAll('thead th').forEach(th=>th.onclick=()=>{
+  if(sortKey===th.dataset.k)sortDir*=-1;else{sortKey=th.dataset.k;sortDir=-1;}
+  document.getElementById('f-sort').value=['grid_vs_bh','grid_final','bh_final','swing5','period_return','daily_vol'].includes(sortKey)?sortKey:document.getElementById('f-sort').value;
+  render();
+});
+document.getElementById('mask').onclick=closeDetail;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();});
+initHero();render();
+</script>
+</body>
+</html>

@@ -60,3 +60,21 @@ python -m pytest -v
 ```
 
 検索・取得テストは `tests/fixtures/` 内の実データ由来フィクスチャを使用し、テスト時のネット接続は不要です。
+
+## ダッシュボード（単一HTML・相場ボード）
+
+検索(A)・スクリーナー(B)・バックテスト(C)の結果を1枚にまとめた、外部依存ゼロの単一HTMLダッシュボード。
+「勝率100%でもガチホに負ける」構造を一望できる（終値ベース・スナップショット）。
+
+```powershell
+# 1) 実データを生成（JPXマスタ + yfinanceから算出）
+python scripts/gen_dashboard_data.py --out dashboard_data.json --period 1y
+# 2) 単一HTMLに結合
+python scripts/build_dashboard.py
+# 3) dashboard.html をブラウザで開くだけ（サーバ不要）
+```
+
+- `scripts/gen_dashboard_data.py` … 銘柄ごとの指標・バックテスト・資産曲線を計算し JSON 出力（`## 検算`つき）
+- `scripts/dashboard_template.html` … デザイン本体（`docs/DESIGN.md` の様式=相場ボードに準拠）
+- `scripts/build_dashboard.py` … テンプレ + データ → `dashboard.html`
+- 注記: 終値ベースの簡易検証。税・配当・スリッページ未考慮。投資助言ではありません。
