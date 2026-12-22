@@ -10,6 +10,10 @@ def cache_path(code: str, cache_dir: str | Path) -> Path:
     return Path(cache_dir) / f"{code}.csv"
 
 
+def has_ohlc(frame: pd.DataFrame | None) -> bool:
+    return frame is not None and {"open", "high", "low", "close"}.issubset(frame.columns)
+
+
 def load_cached(code: str, cache_dir: str | Path) -> pd.DataFrame | None:
     path = cache_path(str(code), cache_dir)
     if not path.is_file():
@@ -28,6 +32,7 @@ def fetch_prices(
     period: str = "1y",
     cache_dir: str | Path = "data/prices",
     force: bool = False,
+    need_ohlc: bool = False,
 ) -> tuple[dict[str, pd.DataFrame], dict[str, str]]:
     prices: dict[str, pd.DataFrame] = {}
     skipped: dict[str, str] = {}
@@ -36,15 +41,16 @@ def fetch_prices(
         code = str(raw_code)
         if not force:
             cached = load_cached(code, cache)
-            if cached is not None:
+            if cached is not None and (not need_ohlc or has_ohlc(cached)):
                 prices[code] = cached
                 continue
         try:
             downloaded = yf.Ticker(f"{code}.T").history(period=period, auto_adjust=True)
-            if downloaded.empty or "Close" not in downloaded.columns:
+            required = ["Open", "High", "Low", "Close"] if need_ohlc else ["Close"]
+            if downloaded.empty or not set(required).issubset(downloaded.columns):
                 skipped[code] = "yfinance が価格データを返しませんでした"
                 continue
-            frame = downloaded[["Close"]].rename(columns={"Close": "close"})
+            frame = downloaded[required].rename(columns={name: name.lower() for name in required})
             frame.index.name = "date"
             frame = frame.reset_index()
             frame["date"] = pd.to_datetime(frame["date"]).dt.strftime("%Y-%m-%d")

@@ -13,3 +13,4 @@ __pycache__/
 
 # Codex のテスト一時ディレクトリ
 .pytest-tmp/
+/data/prices/

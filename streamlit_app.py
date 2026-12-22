@@ -94,7 +94,12 @@ with grid_tab:
 
 with backtest_tab:
     st.caption("ガチホ比較を併記しています。過去の結果は将来の利益を保証するものではありません。")
-    st.caption("日次終値で判定する簡易バックテストです。税・配当・日中約定は含みません。")
+    bt_mode = st.radio("約定方式", ["終値", "日中（楽観・安値→高値）"], horizontal=True)
+    bt_intraday = bt_mode.startswith("日中")
+    if bt_intraday:
+        st.caption("日中約定は楽観（安値→高値）のベストシナリオです。OHLCデータを使います。")
+    else:
+        st.caption("日次終値で判定する簡易バックテストです。税・配当は含みません。")
     backtest_codes = st.text_input("対象コード（カンマ区切り。空欄なら現在の検索結果）", placeholder="6857,5803")
     bt_period = st.selectbox("バックテスト期間", ["1y", "6mo", "3mo", "2y", "5y"], index=0)
     bt_limit = st.number_input("バックテスト対象上限", min_value=1, max_value=500, value=50)
@@ -111,6 +116,7 @@ with backtest_tab:
             result = backtest_run(
                 filtered, codes=explicit_codes, period=bt_period, limit=int(bt_limit),
                 cache_dir=str(Path(__file__).parent / "data" / "prices"), force=bt_refresh,
+                intraday=bt_intraday,
                 capital=float(bt_capital), slots=int(bt_slots), step_down=float(bt_step),
                 take_up=float(bt_take), cost=float(bt_cost),
                 stop_loss=float(bt_stop) if bt_stop else None,
@@ -119,7 +125,8 @@ with backtest_tab:
         st.download_button(
             "バックテスト結果をCSVダウンロード",
             data=result.to_csv(index=False).encode("utf-8-sig"),
-            file_name="grid_backtest.csv", mime="text/csv", disabled=result.empty,
+            file_name="grid_backtest_intraday.csv" if bt_intraday else "grid_backtest.csv",
+            mime="text/csv", disabled=result.empty,
         )
         for code, reason in result.attrs.get("skipped", {}).items():
             st.caption(f"取得スキップ {code}: {reason}")

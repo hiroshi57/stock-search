@@ -29,6 +29,7 @@ python cli.py screen --codes 6857,5803,285A --period 1y --limit 100
 python cli.py screen --market プライム --limit 20 --period 1y
 python cli.py screen --codes 6857 --cache-dir tests/fixtures/prices_cache --csv
 python cli.py backtest --codes 6857 --cache-dir tests/fixtures/prices_cache --csv
+python cli.py backtest --intraday --codes 6857 --cache-dir tests/fixtures/prices_cache_ohlc --csv
 python cli.py backtest --market プライム --limit 20 --period 1y
 python cli.py backtest --codes 6857 --detail 6857 --stop-loss 0.20
 ```
@@ -41,13 +42,15 @@ python cli.py backtest --codes 6857 --detail 6857 --stop-loss 0.20
 
 `backtest` は日次の調整後終値で「下落時に買い増し・上昇時に利確」をシミュレーションし、ガチホ（初日に全額購入）との最終残高・決済勝敗・含み損・最大ドローダウンを比較します。既定は資金100万円、5枠、5%買い増し/利確、片道コスト0.05%、損切りなしです。`--step`、`--take`、`--capital`、`--slots`、`--cost`、`--stop-loss` で変更できます。結果は過去データ上の比較であり、将来の利益を保証するものではありません。税・配当・日中の高値安値による約定は含みません。
 
+`--intraday` を付けると調整後OHLCの日足で水準到達を判定します。日中の順序は楽観（安値→高値）と仮定し、同日に買って利確するケースも含むベストシナリオです。OHLCがないキャッシュは再取得され、取得できない銘柄はスキップします。最大ドローダウンとガチホ比較は終値ベースです。
+
 ## Streamlit
 
 ```powershell
 streamlit run streamlit_app.py
 ```
 
-コードまたは銘柄名で検索し、市場・33業種・規模区分を複数選択で絞り込めます。「グリッド向き分析」タブから候補分析、「バックテスト」タブから現在の検索結果または指定コードのガチホ比較を実行できます。価格取得には時間がかかる場合があります。結果は画面表示と CSV ダウンロードに対応します。
+コードまたは銘柄名で検索し、市場・33業種・規模区分を複数選択で絞り込めます。「グリッド向き分析」タブから候補分析、「バックテスト」タブから現在の検索結果または指定コードのガチホ比較を実行できます。バックテストでは終値版と日中（楽観・安値→高値）版を切り替えられます。価格取得には時間がかかる場合があります。結果は画面表示と CSV ダウンロードに対応します。
 
 ## 検算
 

@@ -114,7 +114,7 @@ def _screen_main(argv: list[str]) -> int:
 
 
 def _backtest_main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="終値ベースのグリッド実バックテスト")
+    parser = argparse.ArgumentParser(description="グリッド実バックテスト（終値または日中OHLC）")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
     parser.add_argument("--codes")
     parser.add_argument("--market")
@@ -129,6 +129,7 @@ def _backtest_main(argv: list[str]) -> int:
     parser.add_argument("--take", type=float, default=0.05)
     parser.add_argument("--cost", type=float, default=0.0005)
     parser.add_argument("--stop-loss", type=float)
+    parser.add_argument("--intraday", action="store_true", help="日中OHLC約定（楽観・安値→高値）で実行")
     parser.add_argument("--detail", metavar="CODE")
     parser.add_argument("--cache-dir", type=Path, default=Path("data/prices"))
     parser.add_argument("--refresh-prices", action="store_true")
@@ -145,6 +146,7 @@ def _backtest_main(argv: list[str]) -> int:
             master, codes=codes, market=args.market, sector33=args.sector33,
             sector17=args.sector17, scale=args.scale, period=args.period,
             limit=args.limit, cache_dir=str(args.cache_dir), force=args.refresh_prices,
+            intraday=args.intraday,
             capital=args.capital, slots=args.slots, step_down=args.step,
             take_up=args.take, cost=args.cost, stop_loss=args.stop_loss,
         )
@@ -158,6 +160,8 @@ def _backtest_main(argv: list[str]) -> int:
             for column in result.columns[2:]:
                 print(f"{column}: {row[column]}")
         print("注記: ガチホ比較を併記しています。過去の結果は将来の利益を保証するものではありません。", file=sys.stderr)
+        if args.intraday:
+            print("注記: 日中約定は楽観（安値→高値）のベストシナリオです。", file=sys.stderr)
         skipped = result.attrs.get("skipped", {})
         if skipped:
             print(f"取得スキップ: {len(skipped)} 件", file=sys.stderr)

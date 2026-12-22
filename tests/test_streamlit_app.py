@@ -10,3 +10,4 @@ def test_app_renders_table():
     assert at.dataframe
     assert "グリッド向き分析" in [tab.label for tab in at.tabs]
     assert "バックテスト" in [tab.label for tab in at.tabs]
+    assert "約定方式" in [radio.label for radio in at.radio]
