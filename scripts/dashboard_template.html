@@ -21,12 +21,10 @@
   h1{font-size:19px;font-weight:650;letter-spacing:.02em;margin:0}
   .sub{color:var(--dim);font-size:12px;margin-top:2px}
 
-  /* header */
   header{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s3);
     border-bottom:1px solid var(--line);padding-bottom:var(--s3);margin-bottom:var(--s4)}
   .ticker{font-family:var(--mono);color:var(--glow);font-size:12px;letter-spacing:.08em}
 
-  /* SIGNATURE hero */
   .hero{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--glow);
     padding:var(--s4);margin-bottom:var(--s4);display:grid;grid-template-columns:1fr 1px 1fr 1px 1.1fr;gap:var(--s4);align-items:center}
   .hero .vr{background:var(--line)}
@@ -37,21 +35,37 @@
   .verdict{font-size:13px;color:var(--fg)}
   .verdict b{color:var(--glow)}
 
-  /* stat strip */
   .strip{display:flex;flex-wrap:wrap;gap:var(--s4);border:1px solid var(--line);padding:var(--s3) var(--s4);margin-bottom:var(--s4)}
   .strip div{font-size:12px;color:var(--dim)}
   .strip b{color:var(--fg);font-family:var(--mono);font-size:15px;display:block}
 
-  /* filters */
-  .filters{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;margin-bottom:var(--s2)}
-  .filters label{font-size:12px;color:var(--dim)}
-  select,input[type=search]{background:#0b1119;color:var(--fg);border:1px solid var(--line);
-    padding:6px 8px;font-family:var(--sans);font-size:13px;border-radius:2px}
-  input[type=search]{min-width:180px}
-  .active{font-size:12px;color:var(--dim);margin:4px 0 var(--s2)}
+  /* filter panel */
+  .panel-f{border:1px solid var(--line);padding:var(--s3) var(--s4);margin-bottom:var(--s2)}
+  .frow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);padding:7px 0}
+  .frow + .frow{border-top:1px dashed #141c27}
+  .flab{font-size:11px;color:var(--dim);min-width:84px;letter-spacing:.03em}
+  .chip{font-size:12px;color:var(--dim);background:#0b1119;border:1px solid var(--line);
+    padding:5px 11px;border-radius:14px;cursor:pointer;user-select:none;white-space:nowrap}
+  .chip:hover{border-color:#30465d;color:var(--fg)}
+  .chip[aria-pressed="true"]{background:#18212d;color:var(--glow);border-color:#4a3c18}
+  .chip.win[aria-pressed="true"]{color:var(--up);border-color:#5a2730}
+  .chip.lose[aria-pressed="true"]{color:var(--down);border-color:#1d3a55}
+  .preset{border-style:dashed}
+  .preset[aria-pressed="true"]{color:var(--glow);border-color:var(--glow)}
+  .rng{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+  input[type=range]{accent-color:var(--glow);width:160px}
+  input[type=number],input[type=search]{background:#0b1119;color:var(--fg);border:1px solid var(--line);
+    padding:5px 8px;font-family:var(--mono);font-size:12px;border-radius:2px;width:66px}
+  input[type=search]{font-family:var(--sans);width:170px}
+  .val{font-family:var(--mono);color:var(--fg);min-width:52px;display:inline-block;text-align:right}
+  select{background:#0b1119;color:var(--fg);border:1px solid var(--line);padding:6px 8px;font-size:13px;border-radius:2px}
+  .btn{font-size:12px;color:var(--fg);background:none;border:1px solid var(--line);padding:5px 12px;border-radius:2px;cursor:pointer}
+  .btn:hover{border-color:var(--glow);color:var(--glow)}
+  .dirbtn{font-family:var(--mono)}
+  .active{font-size:12px;color:var(--dim);margin:6px 0 var(--s2)}
   .active b{color:var(--glow)}
+  .active .pill{border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin-right:6px;color:var(--fg)}
 
-  /* board table */
   table{width:100%;border-collapse:collapse}
   thead th{position:sticky;top:0;background:var(--bg);text-align:right;font-size:11px;color:var(--dim);
     font-weight:600;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
@@ -63,18 +77,15 @@
   tbody tr{cursor:pointer}
   tbody tr:hover{background:#121a24}
   tbody tr:focus{outline:2px solid var(--glow);outline-offset:-2px}
-  .tag{font-family:var(--sans);font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:2px}
+  .tag{font-family:var(--sans);font-size:11px;padding:2px 7px;border:1px solid var(--line);border-radius:2px;white-space:nowrap}
   .tag.A{color:#ffd37a;border-color:#4a3c18}
   .tag.C{color:var(--down);border-color:#1d3a55}
   .tag.B{color:var(--dim)}
-  .no{color:var(--dim)}
 
-  /* detail overlay */
   .mask{position:fixed;inset:0;background:rgba(4,7,11,.72);display:none;z-index:10}
   .mask.on{display:block}
   .detail{position:fixed;top:0;right:0;width:min(640px,96vw);height:100%;background:var(--bg);
-    border-left:1px solid var(--line);z-index:11;transform:translateX(100%);transition:transform .18s ease;
-    overflow:auto;padding:var(--s4)}
+    border-left:1px solid var(--line);z-index:11;transform:translateX(100%);transition:transform .18s ease;overflow:auto;padding:var(--s4)}
   .detail.on{transform:none}
   .detail h2{margin:0;font-size:20px}
   .dnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--s3)}
@@ -91,9 +102,8 @@
   footer{margin-top:var(--s5);border-top:1px solid var(--line);padding-top:var(--s3);color:var(--dim);font-size:11px;line-height:1.8}
   .empty{padding:var(--s5);text-align:center;color:var(--dim)}
   @media (max-width:760px){
-    .hero{grid-template-columns:1fr;gap:var(--s3)} .hero .vr{display:none}
-    .hero .big{font-size:32px}
-    thead th.hide,tbody td.hide{display:none}
+    .hero{grid-template-columns:1fr;gap:var(--s3)} .hero .vr{display:none} .hero .big{font-size:32px}
+    thead th.hide,tbody td.hide{display:none} .flab{min-width:0;width:100%}
   }
   @media (prefers-reduced-motion:reduce){.detail{transition:none}}
 </style>
@@ -108,7 +118,6 @@
     <div class="ticker" id="ticker"></div>
   </header>
 
-  <!-- SIGNATURE: 勝率100% vs 残高 -->
   <section class="hero" aria-label="平均サマリ">
     <div>
       <div class="cap">決済成績（平均）</div>
@@ -127,11 +136,45 @@
 
   <section class="strip" id="strip"></section>
 
-  <div class="filters">
-    <label>カテゴリ
-      <select id="f-cat"><option value="">すべて</option></select>
-    </label>
-    <label>並び順
+  <!-- 絞り込み（narrow）: 並び替え（reorder）とは別物 -->
+  <section class="panel-f" aria-label="絞り込み">
+    <div class="frow">
+      <span class="flab">クイック</span>
+      <button class="chip preset" data-preset="atm">ATM向きだけ</button>
+      <button class="chip preset" data-preset="trap">罠候補(上昇)</button>
+      <button class="chip preset" data-preset="win">ガチホに勝ち</button>
+      <button class="chip preset" data-preset="lose">ガチホに負け</button>
+      <button class="chip preset" data-preset="hivol">高ボラ ≥80%</button>
+      <button class="chip preset" data-preset="active">よく動く swing5≥60</button>
+      <button class="btn" id="reset" style="margin-left:auto">↺ リセット</button>
+    </div>
+    <div class="frow">
+      <span class="flab">適性</span>
+      <button class="chip cat" data-cat="ATM向き">A ATM向き</button>
+      <button class="chip cat" data-cat="罠候補(上昇)">C 罠(上昇)</button>
+      <button class="chip cat" data-cat="低頻度/その他">B 低頻度</button>
+      <span class="flab" style="margin-left:var(--s3)">対ガチホ</span>
+      <button class="chip win" data-vs="win">勝ちだけ</button>
+      <button class="chip lose" data-vs="lose">負けだけ</button>
+    </div>
+    <div class="frow">
+      <span class="flab">年率ボラ ≥</span>
+      <div class="rng"><input type="range" id="s-vol" min="0" max="140" step="5" value="0"><span class="val" id="s-vol-v">0%</span></div>
+      <span class="flab">swing5 ≥</span>
+      <div class="rng"><input type="range" id="s-swing" min="0" max="120" step="2" value="0"><span class="val" id="s-swing-v">0日</span></div>
+    </div>
+    <div class="frow">
+      <span class="flab">期間騰落率</span>
+      <div class="rng">
+        <input type="number" id="r-min" placeholder="下限" step="5">% 〜
+        <input type="number" id="r-max" placeholder="上限" step="5">%
+        <span class="dim">（例: 下限 -100・上限 20 で「横ばい〜やや上」）</span>
+      </div>
+    </div>
+    <div class="frow">
+      <span class="flab">検索</span>
+      <input type="search" id="f-q" placeholder="コード・銘柄名">
+      <span class="flab" style="margin-left:auto">並び替え</span>
       <select id="f-sort">
         <option value="grid_vs_bh">対ガチホ差</option>
         <option value="grid_final">grid最終残高</option>
@@ -139,12 +182,11 @@
         <option value="swing5">swing5(±5%日数)</option>
         <option value="period_return">期間騰落率</option>
         <option value="daily_vol">年率ボラ</option>
+        <option value="grid_score">grid_score</option>
       </select>
-    </label>
-    <label>検索
-      <input type="search" id="f-q" placeholder="コード・銘柄名">
-    </label>
-  </div>
+      <button class="btn dirbtn" id="dir">▾ 降順</button>
+    </div>
+  </section>
   <div class="active" id="active"></div>
 
   <table aria-label="銘柄ボード">
@@ -154,6 +196,7 @@
       <th class="l" data-k="category">適性</th>
       <th data-k="swing5" class="hide">swing5</th>
       <th data-k="period_return" class="hide">騰落率</th>
+      <th data-k="daily_vol" class="hide">年率ボラ</th>
       <th data-k="grid_final">grid残高</th>
       <th data-k="bh_final">ガチホ残高</th>
       <th data-k="grid_vs_bh">対ガチホ</th>
@@ -161,7 +204,7 @@
     </tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <div class="empty" id="empty" style="display:none">該当する銘柄がありません。検索条件を変えてください。</div>
+  <div class="empty" id="empty" style="display:none">条件に合う銘柄がありません。<br>「↺ リセット」で全件に戻せます。</div>
 
   <footer>
     <div id="note"></div>
@@ -183,17 +226,18 @@ const sign = v => (v>=0?'+':'')+yen(v);
 const catClass = c => c==='ATM向き'?'A':(c==='罠候補(上昇)'?'C':'B');
 const catLabel = c => c==='ATM向き'?'A ATM向き':(c==='罠候補(上昇)'?'C 罠(上昇)':'B 低頻度');
 const colorCls = v => v>=0?'up':'down';
-let view=[...DATA.stocks], sortKey='grid_vs_bh', sortDir=-1;
+let sortKey='grid_vs_bh', sortDir=-1, view=[];
+
+const F = {cats:new Set(), vs:null, volMin:0, swingMin:0, retMin:null, retMax:null, q:''};
 
 function soui(s){
-  const d=s.grid_vs_bh>=0;
   const abs = s.grid_final-DATA.meta.capital;
   if(s.category==='罠候補(上昇)')
     return `${s.wins}勝0敗と勝率100%でも、強い上昇局面では利益に5%のフタがかかり、ガチホに ${sign(s.grid_vs_bh)} の差で負けています（典型的な「連勝なのに負ける罠」）。`;
-  if(d && abs>=0)
+  if(s.grid_vs_bh>=0 && abs>=0)
     return `横ばい〜ボックス圏でグリッドが機能し、ガチホを ${sign(s.grid_vs_bh)} 上回りました。最大DDもガチホ ${pct(s.bh_max_dd)} → grid ${pct(s.grid_max_dd)} と浅めです。`;
-  if(d && abs<0)
-    return `ガチホは ${sign(s.grid_vs_bh)} 上回ったものの、元手${yen(DATA.meta.capital)}に対し ${sign(abs)} で絶対損。下落相場では「ガチホよりマシ」なだけです。`;
+  if(s.grid_vs_bh>=0 && abs<0)
+    return `ガチホを ${sign(s.grid_vs_bh)} 上回ったものの、元手${yen(DATA.meta.capital)}に対し ${sign(abs)} で絶対損。下落相場では「ガチホよりマシ」なだけです。`;
   return `この銘柄ではグリッドはガチホに ${sign(s.grid_vs_bh)} 届かず。スイングが少ない/一方向のため、往復で稼ぐ前提が崩れています。`;
 }
 
@@ -209,8 +253,8 @@ function chart(s){
     <text x="${P}" y="${base-4}" fill="#7f8ca0" font-size="10">元手 ${yen(DATA.meta.capital)}</text>
     <path d="${path(b)}" fill="none" stroke="#7f8ca0" stroke-width="1.5"/>
     <path d="${path(g)}" fill="none" stroke="${s.grid_vs_bh>=0?'#ff5964':'#3aa0ff'}" stroke-width="2"/>
-    <text x="${P}" y="14" fill="#7f8ca0" font-size="10">${s.dates[0]||''}</text>
-    <text x="${W-P}" y="14" fill="#7f8ca0" font-size="10" text-anchor="end">${s.dates[s.dates.length-1]||''}</text>
+    <text x="${P}" y="14" fill="#7f8ca0" font-size="10">${esc(s.dates[0]||'')}</text>
+    <text x="${W-P}" y="14" fill="#7f8ca0" font-size="10" text-anchor="end">${esc(s.dates[s.dates.length-1]||'')}</text>
     <text x="${W-P}" y="${H-8}" fill="#7f8ca0" font-size="10" text-anchor="end">高 ${yen(hi)} / 安 ${yen(lo)}</text>
   </svg>`;
 }
@@ -226,9 +270,9 @@ function openDetail(code){
       <button id="dclose">閉じる ✕</button>
       <button data-go="${next.code}">${next.code} →</button>
     </div>
-    <div class="no num">No.${String(i+1).padStart(2,'0')} / ${DATA.stocks.length}</div>
-    <h2>${s.name} <span class="num dim">${s.code}</span></h2>
-    <div class="dim">${s.market}・${s.sector}　<span class="tag ${catClass(s.category)}">${catLabel(s.category)}</span></div>
+    <div class="dim num">No.${String(i+1).padStart(2,'0')} / ${DATA.stocks.length}</div>
+    <h2>${esc(s.name)} <span class="num dim">${esc(s.code)}</span></h2>
+    <div class="dim">${esc(s.market)}・${esc(s.sector)}　<span class="tag ${catClass(s.category)}">${catLabel(s.category)}</span></div>
     <div class="legend"><span><i style="background:${s.grid_vs_bh>=0?'#ff5964':'#3aa0ff'}"></i>グリッド</span><span><i style="background:#7f8ca0"></i>ガチホ</span></div>
     ${chart(s)}
     <div class="metrics">
@@ -253,20 +297,43 @@ function openDetail(code){
 }
 function closeDetail(){document.getElementById('mask').classList.remove('on');document.getElementById('detail').classList.remove('on');}
 
+function passes(s){
+  if(F.cats.size && !F.cats.has(s.category)) return false;
+  if(F.vs==='win' && s.grid_vs_bh<0) return false;
+  if(F.vs==='lose' && s.grid_vs_bh>=0) return false;
+  if(s.daily_vol*100 < F.volMin) return false;
+  if(s.swing5 < F.swingMin) return false;
+  if(F.retMin!=null && s.period_return*100 < F.retMin) return false;
+  if(F.retMax!=null && s.period_return*100 > F.retMax) return false;
+  if(F.q){const q=F.q.toLowerCase(); if(!s.code.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;}
+  return true;
+}
+
+function activeSummary(){
+  const p=[];
+  if(F.cats.size) p.push(`適性: ${[...F.cats].map(catLabel).join(' / ')}`);
+  if(F.vs) p.push(F.vs==='win'?'ガチホに勝ち':'ガチホに負け');
+  if(F.volMin>0) p.push(`ボラ≥${F.volMin}%`);
+  if(F.swingMin>0) p.push(`swing5≥${F.swingMin}`);
+  if(F.retMin!=null) p.push(`騰落≥${F.retMin}%`);
+  if(F.retMax!=null) p.push(`騰落≤${F.retMax}%`);
+  if(F.q) p.push(`検索"${esc(F.q)}"`);
+  return p.map(x=>`<span class="pill">${x}</span>`).join('');
+}
+
 function render(){
-  const q=document.getElementById('f-q').value.trim().toLowerCase();
-  const cat=document.getElementById('f-cat').value;
-  view=DATA.stocks.filter(s=>(!cat||s.category===cat)&&(!q||s.code.toLowerCase().includes(q)||s.name.toLowerCase().includes(q)));
-  view.sort((a,b)=>(a[sortKey]-b[sortKey])*sortDir || 0);
-  if(typeof view[0]?.[sortKey]==='string') view.sort((a,b)=>String(a[sortKey]).localeCompare(b[sortKey])*sortDir);
+  view=DATA.stocks.filter(passes);
+  const str = typeof DATA.stocks[0]?.[sortKey]==='string';
+  view.sort((a,b)=> str ? String(a[sortKey]).localeCompare(b[sortKey])*sortDir : (a[sortKey]-b[sortKey])*sortDir);
   const tb=document.getElementById('rows');
-  tb.innerHTML=view.map((s,idx)=>`
+  tb.innerHTML=view.map(s=>`
     <tr tabindex="0" data-code="${s.code}">
-      <td class="l num">${s.code}</td>
-      <td class="l">${s.name}</td>
+      <td class="l num">${esc(s.code)}</td>
+      <td class="l">${esc(s.name)}</td>
       <td class="l"><span class="tag ${catClass(s.category)}">${catLabel(s.category)}</span></td>
       <td class="hide">${s.swing5}</td>
       <td class="hide ${colorCls(s.period_return)}">${pct(s.period_return)}</td>
+      <td class="hide dim">${pct(s.daily_vol)}</td>
       <td>${yen(s.grid_final)}</td>
       <td class="dim">${yen(s.bh_final)}</td>
       <td class="${colorCls(s.grid_vs_bh)}">${sign(s.grid_vs_bh)}</td>
@@ -277,9 +344,33 @@ function render(){
     r.onkeydown=e=>{if(e.key==='Enter')openDetail(r.dataset.code)};
   });
   document.getElementById('empty').style.display=view.length?'none':'block';
-  document.getElementById('active').innerHTML=`表示 <b>${view.length}</b> / 全 ${DATA.stocks.length} 件　`+
-    `${cat?`カテゴリ=<b>${esc(cat)}</b>　`:''}${q?`検索=<b>${esc(q)}</b>　`:''}並び=<b>${esc(document.getElementById('f-sort').selectedOptions[0].text)}</b>`;
+  const wins=view.filter(s=>s.grid_vs_bh>=0).length;
+  document.getElementById('active').innerHTML=
+    `表示 <b>${view.length}</b> / 全 ${DATA.stocks.length} 件（うちガチホに勝ち <b class="up">${wins}</b>）　${activeSummary()}`;
   document.querySelectorAll('thead th').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===sortKey?(sortDir<0?'descending':'ascending'):'none'));
+}
+
+function syncChips(){
+  document.querySelectorAll('.chip.cat').forEach(c=>c.setAttribute('aria-pressed', F.cats.has(c.dataset.cat)));
+  document.querySelectorAll('.chip[data-vs]').forEach(c=>c.setAttribute('aria-pressed', F.vs===c.dataset.vs));
+  document.getElementById('s-vol').value=F.volMin; document.getElementById('s-vol-v').textContent=F.volMin+'%';
+  document.getElementById('s-swing').value=F.swingMin; document.getElementById('s-swing-v').textContent=F.swingMin+'日';
+  document.getElementById('r-min').value=F.retMin??''; document.getElementById('r-max').value=F.retMax??'';
+  document.getElementById('f-q').value=F.q;
+}
+function resetF(){F.cats.clear();F.vs=null;F.volMin=0;F.swingMin=0;F.retMin=null;F.retMax=null;F.q='';
+  document.querySelectorAll('.preset').forEach(p=>p.setAttribute('aria-pressed','false'));syncChips();render();}
+
+function applyPreset(name){
+  resetF();
+  if(name==='atm'){F.cats.add('ATM向き');}
+  else if(name==='trap'){F.cats.add('罠候補(上昇)');}
+  else if(name==='win'){F.vs='win';}
+  else if(name==='lose'){F.vs='lose';}
+  else if(name==='hivol'){F.volMin=80;}
+  else if(name==='active'){F.swingMin=60;}
+  document.querySelector(`.preset[data-preset="${name}"]`).setAttribute('aria-pressed','true');
+  syncChips();render();
 }
 
 function initHero(){
@@ -302,17 +393,32 @@ function initHero(){
     `<div>平均 実現益<b>${yen(a.realized_pnl)}</b></div>`+
     `<div>平均 含み損益<b class="${colorCls(a.unrealized)}">${sign(a.unrealized)}</b></div>`+
     `<div>平均 最大DD（grid/ガチホ）<b>${pct(a.grid_max_dd)} / ${pct(a.bh_max_dd)}</b></div>`;
-  const sel=document.getElementById('f-cat');
-  [...new Set(DATA.stocks.map(s=>s.category))].forEach(c=>sel.add(new Option(c,c)));
   document.getElementById('note').textContent=`生成日 ${m.generated}／対象 ${m.universe_count}銘柄／${m.source}`;
+  // スライダ上限をデータに合わせる
+  const maxVol=Math.ceil(Math.max(...DATA.stocks.map(s=>s.daily_vol*100))/10)*10;
+  const maxSw=Math.ceil(Math.max(...DATA.stocks.map(s=>s.swing5))/10)*10;
+  document.getElementById('s-vol').max=Math.max(20,maxVol);
+  document.getElementById('s-swing').max=Math.max(10,maxSw);
 }
 
-document.getElementById('f-q').oninput=render;
-document.getElementById('f-cat').onchange=render;
-document.getElementById('f-sort').onchange=e=>{sortKey=e.target.value;sortDir=-1;render();};
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
+document.querySelectorAll('.chip.cat').forEach(b=>b.onclick=()=>{
+  if(F.cats.has(b.dataset.cat))F.cats.delete(b.dataset.cat);else F.cats.add(b.dataset.cat);syncChips();render();});
+document.querySelectorAll('.chip[data-vs]').forEach(b=>b.onclick=()=>{
+  F.vs=F.vs===b.dataset.vs?null:b.dataset.vs;syncChips();render();});
+document.getElementById('s-vol').oninput=e=>{F.volMin=+e.target.value;document.getElementById('s-vol-v').textContent=F.volMin+'%';render();};
+document.getElementById('s-swing').oninput=e=>{F.swingMin=+e.target.value;document.getElementById('s-swing-v').textContent=F.swingMin+'日';render();};
+document.getElementById('r-min').oninput=e=>{F.retMin=e.target.value===''?null:+e.target.value;render();};
+document.getElementById('r-max').oninput=e=>{F.retMax=e.target.value===''?null:+e.target.value;render();};
+document.getElementById('f-q').oninput=e=>{F.q=e.target.value.trim();render();};
+document.getElementById('reset').onclick=resetF;
+document.getElementById('f-sort').onchange=e=>{sortKey=e.target.value;render();};
+document.getElementById('dir').onclick=e=>{sortDir*=-1;e.target.textContent=sortDir<0?'▾ 降順':'▴ 昇順';render();};
 document.querySelectorAll('thead th').forEach(th=>th.onclick=()=>{
   if(sortKey===th.dataset.k)sortDir*=-1;else{sortKey=th.dataset.k;sortDir=-1;}
-  document.getElementById('f-sort').value=['grid_vs_bh','grid_final','bh_final','swing5','period_return','daily_vol'].includes(sortKey)?sortKey:document.getElementById('f-sort').value;
+  const opt=[...document.getElementById('f-sort').options].find(o=>o.value===sortKey);
+  if(opt)document.getElementById('f-sort').value=sortKey;
+  document.getElementById('dir').textContent=sortDir<0?'▾ 降順':'▴ 昇順';
   render();
 });
 document.getElementById('mask').onclick=closeDetail;

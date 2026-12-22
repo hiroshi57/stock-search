@@ -199,14 +199,44 @@ def build(codes: list[str], period: str, master_path: str) -> dict:
     }
 
 
+# 記事で触れられた高ボラ/話題銘柄（母集団に必ず含める）
+EXTRA_CODES = ["285A", "6920", "5803", "6146", "8267", "7011", "7012"]
+
+
+def pick_universe(master_path: str, extras: list[str]) -> list[str]:
+    """銘柄マスタから TOPIX Core30 + Large70（プライム）を選び、記事銘柄を足す。
+
+    手入力のコード誤りを避けるため、母集団はマスタから機械的に選ぶ。
+    """
+    master = load_stocks(master_path)
+    scale = master["規模区分"].astype(str)
+    sel = master[
+        scale.isin(["TOPIX Core30", "TOPIX Large70"])
+        & master["市場・商品区分"].astype(str).str.contains("プライム", na=False)
+    ]
+    codes = sel["コード"].astype(str).tolist()
+    for c in extras:
+        if c not in codes:
+            codes.append(c)
+    return codes
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="dashboard_data.json")
     ap.add_argument("--period", default="1y")
     ap.add_argument("--data", default="data/listed_stocks.csv")
     ap.add_argument("--codes", default=",".join(DEFAULT_CODES))
+    ap.add_argument(
+        "--universe",
+        action="store_true",
+        help="TOPIX Core30+Large70（プライム）＋記事銘柄をマスタから選ぶ",
+    )
     args = ap.parse_args()
-    codes = [c.strip() for c in args.codes.split(",") if c.strip()]
+    if args.universe:
+        codes = pick_universe(args.data, EXTRA_CODES)
+    else:
+        codes = [c.strip() for c in args.codes.split(",") if c.strip()]
     payload = build(codes, args.period, args.data)
     Path(args.out).write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"

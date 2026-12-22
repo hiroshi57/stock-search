@@ -67,8 +67,8 @@ python -m pytest -v
 「勝率100%でもガチホに負ける」構造を一望できる（終値ベース・スナップショット）。
 
 ```powershell
-# 1) 実データを生成（JPXマスタ + yfinanceから算出）
-python scripts/gen_dashboard_data.py --out dashboard_data.json --period 1y
+# 1) 実データを生成（JPXマスタ + yfinanceから算出。--universe で Core30+Large70+記事銘柄 約100社）
+python scripts/gen_dashboard_data.py --universe --out dashboard_data.json --period 1y
 # 2) 単一HTMLに結合
 python scripts/build_dashboard.py
 # 3) dashboard.html をブラウザで開くだけ（サーバ不要）
