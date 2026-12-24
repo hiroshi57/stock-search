@@ -158,12 +158,6 @@
       <button class="chip lose" data-vs="lose">負けだけ</button>
     </div>
     <div class="frow">
-      <span class="flab">市場</span>
-      <select id="f-market"><option value="">すべて</option></select>
-      <span class="flab" style="margin-left:var(--s3)">業種(33)</span>
-      <select id="f-sector"><option value="">すべて</option></select>
-    </div>
-    <div class="frow">
       <span class="flab">年率ボラ ≥</span>
       <div class="rng"><input type="range" id="s-vol" min="0" max="140" step="5" value="0"><span class="val" id="s-vol-v">0%</span></div>
       <span class="flab">swing5 ≥</span>
@@ -178,12 +172,6 @@
       </div>
     </div>
     <div class="frow">
-      <span class="flab">実現益 ≥</span>
-      <div class="rng"><input type="number" id="r-pnl" placeholder="0" step="5">万円</div>
-      <span class="flab">grid最大DD 以内 ≤</span>
-      <div class="rng"><input type="range" id="s-dd" min="0" max="90" step="5" value="90"><span class="val" id="s-dd-v">90%</span></div>
-    </div>
-    <div class="frow">
       <span class="flab">検索</span>
       <input type="search" id="f-q" placeholder="コード・銘柄名">
       <span class="flab" style="margin-left:auto">並び替え</span>
@@ -194,8 +182,6 @@
         <option value="swing5">swing5(±5%日数)</option>
         <option value="period_return">期間騰落率</option>
         <option value="daily_vol">年率ボラ</option>
-        <option value="realized_pnl">実現益</option>
-        <option value="grid_max_dd">grid最大DD</option>
         <option value="grid_score">grid_score</option>
       </select>
       <button class="btn dirbtn" id="dir">▾ 降順</button>
@@ -211,8 +197,6 @@
       <th data-k="swing5" class="hide">swing5</th>
       <th data-k="period_return" class="hide">騰落率</th>
       <th data-k="daily_vol" class="hide">年率ボラ</th>
-      <th data-k="realized_pnl" class="hide">実現益</th>
-      <th data-k="grid_max_dd" class="hide">最大DD</th>
       <th data-k="grid_final">grid残高</th>
       <th data-k="bh_final">ガチホ残高</th>
       <th data-k="grid_vs_bh">対ガチホ</th>
@@ -244,7 +228,7 @@ const catLabel = c => c==='ATM向き'?'A ATM向き':(c==='罠候補(上昇)'?'C 
 const colorCls = v => v>=0?'up':'down';
 let sortKey='grid_vs_bh', sortDir=-1, view=[];
 
-const F = {cats:new Set(), vs:null, market:'', sector:'', volMin:0, swingMin:0, retMin:null, retMax:null, pnlMin:null, ddMax:null, q:''};
+const F = {cats:new Set(), vs:null, volMin:0, swingMin:0, retMin:null, retMax:null, q:''};
 
 function soui(s){
   const abs = s.grid_final-DATA.meta.capital;
@@ -317,14 +301,10 @@ function passes(s){
   if(F.cats.size && !F.cats.has(s.category)) return false;
   if(F.vs==='win' && s.grid_vs_bh<0) return false;
   if(F.vs==='lose' && s.grid_vs_bh>=0) return false;
-  if(F.market && s.market!==F.market) return false;
-  if(F.sector && s.sector!==F.sector) return false;
   if(s.daily_vol*100 < F.volMin) return false;
   if(s.swing5 < F.swingMin) return false;
   if(F.retMin!=null && s.period_return*100 < F.retMin) return false;
   if(F.retMax!=null && s.period_return*100 > F.retMax) return false;
-  if(F.pnlMin!=null && s.realized_pnl/10000 < F.pnlMin) return false;
-  if(F.ddMax!=null && Math.abs(s.grid_max_dd)*100 > F.ddMax) return false;
   if(F.q){const q=F.q.toLowerCase(); if(!s.code.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;}
   return true;
 }
@@ -333,10 +313,6 @@ function activeSummary(){
   const p=[];
   if(F.cats.size) p.push(`適性: ${[...F.cats].map(catLabel).join(' / ')}`);
   if(F.vs) p.push(F.vs==='win'?'ガチホに勝ち':'ガチホに負け');
-  if(F.market) p.push(`市場:${esc(F.market)}`);
-  if(F.sector) p.push(`業種:${esc(F.sector)}`);
-  if(F.pnlMin!=null) p.push(`実現益≥${F.pnlMin}万`);
-  if(F.ddMax!=null) p.push(`DD≤${F.ddMax}%`);
   if(F.volMin>0) p.push(`ボラ≥${F.volMin}%`);
   if(F.swingMin>0) p.push(`swing5≥${F.swingMin}`);
   if(F.retMin!=null) p.push(`騰落≥${F.retMin}%`);
@@ -358,8 +334,6 @@ function render(){
       <td class="hide">${s.swing5}</td>
       <td class="hide ${colorCls(s.period_return)}">${pct(s.period_return)}</td>
       <td class="hide dim">${pct(s.daily_vol)}</td>
-      <td class="hide">${yen(s.realized_pnl)}</td>
-      <td class="hide down">${pct(s.grid_max_dd)}</td>
       <td>${yen(s.grid_final)}</td>
       <td class="dim">${yen(s.bh_final)}</td>
       <td class="${colorCls(s.grid_vs_bh)}">${sign(s.grid_vs_bh)}</td>
@@ -382,13 +356,9 @@ function syncChips(){
   document.getElementById('s-vol').value=F.volMin; document.getElementById('s-vol-v').textContent=F.volMin+'%';
   document.getElementById('s-swing').value=F.swingMin; document.getElementById('s-swing-v').textContent=F.swingMin+'日';
   document.getElementById('r-min').value=F.retMin??''; document.getElementById('r-max').value=F.retMax??'';
-  document.getElementById('f-market').value=F.market; document.getElementById('f-sector').value=F.sector;
-  document.getElementById('r-pnl').value=F.pnlMin??'';
-  const dmax=+document.getElementById('s-dd').max;
-  document.getElementById('s-dd').value=F.ddMax??dmax; document.getElementById('s-dd-v').textContent=(F.ddMax??dmax)+'%';
   document.getElementById('f-q').value=F.q;
 }
-function resetF(){F.cats.clear();F.vs=null;F.market='';F.sector='';F.volMin=0;F.swingMin=0;F.retMin=null;F.retMax=null;F.pnlMin=null;F.ddMax=null;F.q='';
+function resetF(){F.cats.clear();F.vs=null;F.volMin=0;F.swingMin=0;F.retMin=null;F.retMax=null;F.q='';
   document.querySelectorAll('.preset').forEach(p=>p.setAttribute('aria-pressed','false'));syncChips();render();}
 
 function applyPreset(name){
@@ -429,12 +399,6 @@ function initHero(){
   const maxSw=Math.ceil(Math.max(...DATA.stocks.map(s=>s.swing5))/10)*10;
   document.getElementById('s-vol').max=Math.max(20,maxVol);
   document.getElementById('s-swing').max=Math.max(10,maxSw);
-  const mkt=document.getElementById('f-market');
-  [...new Set(DATA.stocks.map(s=>s.market))].sort().forEach(m=>mkt.add(new Option(m,m)));
-  const sec=document.getElementById('f-sector');
-  [...new Set(DATA.stocks.map(s=>s.sector))].sort().forEach(x=>sec.add(new Option(x,x)));
-  const maxDD=Math.ceil(Math.max(...DATA.stocks.map(s=>Math.abs(s.grid_max_dd)*100))/5)*5;
-  const dd=document.getElementById('s-dd'); dd.max=Math.max(10,maxDD); dd.value=dd.max; document.getElementById('s-dd-v').textContent=dd.max+'%';
 }
 
 document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>applyPreset(b.dataset.preset));
@@ -446,10 +410,6 @@ document.getElementById('s-vol').oninput=e=>{F.volMin=+e.target.value;document.g
 document.getElementById('s-swing').oninput=e=>{F.swingMin=+e.target.value;document.getElementById('s-swing-v').textContent=F.swingMin+'日';render();};
 document.getElementById('r-min').oninput=e=>{F.retMin=e.target.value===''?null:+e.target.value;render();};
 document.getElementById('r-max').oninput=e=>{F.retMax=e.target.value===''?null:+e.target.value;render();};
-document.getElementById('f-market').onchange=e=>{F.market=e.target.value;render();};
-document.getElementById('f-sector').onchange=e=>{F.sector=e.target.value;render();};
-document.getElementById('r-pnl').oninput=e=>{F.pnlMin=e.target.value===''?null:+e.target.value;render();};
-document.getElementById('s-dd').oninput=e=>{const v=+e.target.value,mx=+e.target.max;F.ddMax=v>=mx?null:v;document.getElementById('s-dd-v').textContent=v+'%';render();};
 document.getElementById('f-q').oninput=e=>{F.q=e.target.value.trim();render();};
 document.getElementById('reset').onclick=resetF;
 document.getElementById('f-sort').onchange=e=>{sortKey=e.target.value;render();};
